@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import Base from '@layouts/Base.astro';
-import BandCamp from '@components/BandCamp.astro';
+import MusicTrack from '@components/MusicTrack.astro';
 import FormattedDate from '@components/FormattedDate.astro';
 import FitToWidth from '@components/FitToWidth.astro';
 import { tagInURL } from '@lib/tagInURL';
@@ -77,37 +77,11 @@ const titleStyle =
 				</>) : null }
 				{current ? Object.entries(current).filter(([_, value]) => value !== '').map(([key, _value]) => {
 					let value = _value as string;
-					const separator = <><span class="nowrap"> —</span> </>;
 					if (key === 'music') {
-						const [musicArtist, musicValue] = getMusicTag(value) || [];
-						if (musicArtist) {
-							let musicTrack = musicValue;
-							if (musicTrack && bandcamp?.track) {
-								musicTrack = (<BandCamp
-									isInDetails
-									id={bandcamp.track}
-									link={bandcamp.link}
-									artist={musicArtist}
-									track={musicTrack}
-								/>)
-							}
-
-							if (musicTrack && bandcamp && !bandcamp.track) {
-								musicTrack = <a href={bandcamp?.link}>{musicTrack}</a>;
-
-							}
-
-							const artistCount = allMusic.get(musicArtist)?.length;
-							if (artistCount && artistCount > 1) {
-								value = (<>
-									<a href={`/music/${tagInURL(musicArtist)}`}>{musicArtist}</a>{musicTrack ? <>{separator}{musicTrack}</> : ''}
-								</>);
-							} else if (musicTrack) {
-								value = <>{musicArtist}{separator}{musicTrack}</>;
-							} else {
-								value = <>{musicArtist}</>;
-							}
-						}
+						value = (<MusicTrack
+							artistAndTrack={_value}
+							bandcamp={bandcamp}
+						/>)
 					}
 					return (<>
 						<dt>Current {key}:</dt>

@@ -1,0 +1,43 @@
+---
+title: 'My Music Setup'
+fancyTitle: true
+description: 'A quick post about my current self-hosted music setup: Terramaster NAS, Navidrome, Koito, Amperfy.'
+tags: ['Self-hosted', 'Music', 'Process']
+pubDate: '2026-11-28'
+mastodonPostId: ''
+
+current: {
+  drink: 'Peppermint Tea',
+  music: 'Follow The Compass — Lunar Eclipse',
+}
+bandcamp: {
+  track: '3760251115',
+  link: 'https://followthecompass.bandcamp.com/track/lunar-eclipse',
+}
+---
+
+A few days ago, I saw news that [Last.fm](https://www.last.fm/) will close off their API, and make it available only for paid “pro” users. I noted it somewhere, and went with my days, but got reminded about this by [Mayank](https://www.mayank.co/) in Mastodon, who exported their last.fm data due to that.
+
+Based on the last.fm [“API keys will require Pro from 1st December”](https://support.last.fm/t/api-keys-will-require-pro-from-1st-december/121030) announcement, the existing API keys will continue to work, but only for _scrobbling_. For me, that might be enough, but I started to look at alternatives.
+
+There is [Listenbrainz](https://listenbrainz.org/), but as Mayank also pointed out, they published a [“Growing pains: An update on the ListenBrainz service status”](https://blog.metabrainz.org/2026/08/19/growing-pains-an-update-on-the-listenbrainz-service-status/) earlier this year, and I don’t think it is a good idea to rely on just another service, especially if they’re struggling under load.
+
+Well, I am already self-hosting my music (a mix of what I am buying on [Bandcamp Fridays](https://isitbandcampfriday.com/), from [qobuz](https://www.qobuz.com/) when I cannot find it on Bandcamp, and game soundtracks that are sometimes available when you buy them) using [Navidrome](https://www.navidrome.org/) on my [Terramaster](https://www.terra-master.com/) NAS (and listening in [Amperfy](https://github.com/BLeeEZ/amperfy)), so I decided why not self-host the listenbrainz too?
+
+Looking into it — it is possible [to self-host it](https://github.com/metabrainz/listenbrainz-server), but there are also various alternatives that use the same API, and I chose [Koito](https://koito.io/) because why not.
+
+Now, I did set up everything, and it seems to work!
+
+Ah, and I also did export my Last.fm data with this [nice service](https://lastfm.ghan.nl/export/). I had first to go in [Last.fm privacy settings](https://www.last.fm/settings/privacy) and uncheck the “Hide recent listening information” for the data to be available for export.
+
+And when importing this data into Koito, it seemed to be very slow. And that was not that the.json with all my exported data was ~120mb, by checking what it was doing (`docker logs --tail 50 koito`), for every track it was going to [MusicBrainz](https://musicbrainz.org/) to get all the info about the track, and got rate-limited.
+
+Setting a `KOITO_DISABLE_MUSICBRAINZ=true` [env variable](https://koito.io/reference/configuration/#koito_disable_musicbrainz) in docker config helped, and I already did connect Koito with Navidrome API for getting what I already have there easier.
+
+---
+
+I don’t have spoons to describe _all_ the steps I did for setting everything up (and for Navidrome I do not remember them), but if anyone has any questions — I’ll be happy to answer. And if I will find a supply of spoons, maybe I will update this post with more specific instructions/steps that I used for setting everything up.
+
+---
+
+Also… did you know/notice that in this blog, at the very top, I have “current music” field? I have! Most of the time it even has a hidden embed to Bandcamp for listening to it while you’re reading the post! I wrote about this feature of my blog in a [“Current Music”](https://blog.kizu.dev/current-music/) post two years ago.

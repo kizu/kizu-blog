@@ -1,0 +1,66 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BandCamp from '@components/BandCamp.astro';
+import { getMusicTag } from "@lib/getMusicTag";
+import { getAllMusic } from '@lib/getAllMusic';
+import { tagInURL } from '@lib/tagInURL';
+
+type PostProps = Partial<CollectionEntry<'blog'>['data']>;
+
+export interface Props {
+	artistAndTrack?: string;
+	bandcamp?: PostProps['bandcamp'];
+	shouldOmitArtist?: boolean;
+	withSeparator?: boolean;
+}
+
+const {
+	artistAndTrack,
+	bandcamp,
+	shouldOmitArtist = false,
+	withSeparator = false,
+} = Astro.props;
+
+const allMusic = await getAllMusic();
+const [musicArtist, musicValue] = getMusicTag(artistAndTrack) || [];
+
+---
+
+{(() => {
+	const separator = <><span class="nowrap"> —</span> </>;
+	let value = '';
+	if (musicArtist) {
+		let musicTrack = musicValue;
+		if (musicTrack && bandcamp?.track) {
+			musicTrack = (<BandCamp
+				isInDetails
+				id={bandcamp.track}
+				link={bandcamp.link}
+				artist={musicArtist}
+				track={musicTrack}
+			/>)
+		}
+
+		if (musicTrack && bandcamp && !bandcamp.track) {
+			musicTrack = <a href={bandcamp?.link}>{musicTrack}</a>;
+
+		}
+
+		if (shouldOmitArtist) {
+			return withSeparator ? <>{separator}{musicTrack}</> : musicTrack;
+		}
+
+		const artistCount = allMusic.get(musicArtist)?.length;
+		if (artistCount && artistCount > 1) {
+			value = (<>
+				<a href={`/music/${tagInURL(musicArtist)}`}>{musicArtist}</a>{musicTrack ? <>{separator}{musicTrack}</> : ''}
+			</>);
+		} else if (musicTrack) {
+			value = <>{musicArtist}{separator}{musicTrack}</>;
+		} else {
+			value = <>{musicArtist}</>;
+		}
+	}
+	return value;
+})()}
+

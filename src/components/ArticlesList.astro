@@ -1,14 +1,18 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import MusicTrack from '@components/MusicTrack.astro';
 import Link from '@components/mdx/Link.astro';
 import { betterSlug } from '@lib/betterSlug';
 import { getSortedPosts } from '@lib/getSortedPosts';
+import { getMusicTag } from "@lib/getMusicTag";
+import { getAllMusic } from '@lib/getAllMusic';
 
 export interface Props {
-	posts?: CollectionEntry<'blog'>[]
+	posts?: CollectionEntry<'blog'>[];
+	type?: 'music';
 }
 
-const { posts: postsProp } = Astro.props;
+const { posts: postsProp, type } = Astro.props;
 
 const posts = postsProp || await getSortedPosts();
 
@@ -45,8 +49,17 @@ for (const post of posts) {
 						month.map((post) => (
 							<li value={post.data.pubDate.getDate()}>
 								<Link href={`/${betterSlug(post.id)}/`}>{post.data.title}</Link>
+								{type === 'music' ? (
+									<MusicTrack
+										artistAndTrack={post.data.current?.music}
+										bandcamp={post.data.bandcamp}
+										shouldOmitArtist
+										withSeparator
+									/>
+							 	) : ''}
 							</li>
-						))
+							)
+						)
 					}
 				</ol>
 			</>))
